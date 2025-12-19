@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber To-Do List</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: black;
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        #matrix-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .todo-box {
+            position: relative;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.9);
+            border: 2px solid #0f0;
+            padding: 20px;
+            border-radius: 10px;
+            width: 380px;
+            height: 450px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        h2 {
+            color: #0f0;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        input {
+            flex: 1;
+            background: transparent;
+            border: 1px solid #0f0;
+            padding: 10px;
+            color: #0f0;
+            outline: none;
+        }
+
+        button#addBtn {
+            background: #0f0;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: black;
+        }
+
+        #taskList {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        li {
+            border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+            padding: 10px 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            word-break: break-all;
+            color: #0f0;
+        }
+
+        li span {
+            margin-right: 10px;
+            flex: 1;
+        }
+
+        .del-btn {
+            color: #f00;
+            cursor: pointer;
+            background: none;
+            border: 1px solid #f00;
+            padding: 2px 6px;
+            font-size: 12px;
+        }
+
+        #taskList::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        #taskList::-webkit-scrollbar-thumb {
+            background: #0f0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="matrix-canvas"></canvas>
+    <div class="todo-box">
+        <h2>To Do List</h2>
+        <div class="input-area">
+            <input type="text" id="taskInput" placeholder="</>_täze_iş...">
+            <button id="addBtn">GOŞ</button>
+        </div>
+        <ul id="taskList">
+        </ul>
+    </div>
+    <script>
+        const canvas = document.getElementById('matrix-canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const codeStrings = "{}[]<>01/\\;:+=-*&%$#!?ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "#0f0";
+            ctx.font = fontSize + "px monospace";
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = codeStrings[Math.floor(Math.random() * codeStrings.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 35);
+        const input = document.getElementById('taskInput');
+        const addBtn = document.getElementById('addBtn');
+        const list = document.getElementById('taskList');
+        function createTask() {
+            const val = input.value.trim();
+            if (val !== "") {
+                const li = document.createElement('li');
+                li.innerHTML = `<span>> ${val}</span> <button class="del-btn">DEL</button>`;
+                li.querySelector('.del-btn').onclick = () => li.remove();
+                list.appendChild(li);
+                input.value = "";
+                list.scrollTop = list.scrollHeight;
+            }
+        }
+        addBtn.onclick = createTask;
+        input.onkeypress = (e) => { if (e.key === "Enter") createTask(); };
+    </script>
+</body>
+
+</html>
